@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>💧 Beba Água ou Morra</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      background: linear-gradient(135deg, #0f2027, #203a43, #2c5364);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      padding: 20px;
+      text-align: center;
+    }
+    h1 { font-size: 2.5rem; margin-bottom: 10px; }
+    .subtitle { font-size: 1rem; opacity: 0.7; margin-bottom: 40px; }
+    .btn {
+      background: #00c6ff;
+      color: #000;
+      border: none;
+      padding: 18px 36px;
+      font-size: 1.2rem;
+      font-weight: bold;
+      border-radius: 50px;
+      cursor: pointer;
+      margin: 10px;
+      transition: transform 0.1s;
+      width: 100%;
+      max-width: 320px;
+    }
+    .btn:active { transform: scale(0.96); }
+    .btn.secondary {
+      background: transparent;
+      border: 2px solid #00c6ff;
+      color: #00c6ff;
+    }
+    .resposta {
+      margin-top: 30px;
+      font-size: 1.4rem;
+      font-weight: bold;
+      min-height: 60px;
+      padding: 16px;
+      background: rgba(255,255,255,0.08);
+      border-radius: 16px;
+      max-width: 340px;
+      width: 100%;
+    }
+    .contador {
+      margin-top: 30px;
+      font-size: 1rem;
+      opacity: 0.8;
+    }
+    .copos {
+      font-size: 2rem;
+      margin-top: 6px;
+      letter-spacing: 4px;
+    }
+    .btn-copo {
+      background: #38ef7d;
+      margin-top: 16px;
+    }
+  </style>
+</head>
+<body>
+  <h1>💧 Beba Água</h1>
+  <p class="subtitle">ou morra desidratado. sem drama.</p>
+
+  <button class="btn" onclick="deveBeberAgua()">🤔 Devo beber água?</button>
+  <div class="resposta" id="resposta">Clica aí e descobre...</div>
+
+  <button class="btn btn-copo" onclick="bebi()">✅ Bebi um copo!</button>
+  <div class="contador">
+    <div>Copos hoje: <strong id="numCopos">0</strong> / 8</div>
+    <div class="copos" id="copos"></div>
+  </div>
+
+  <button class="btn secondary" style="margin-top:30px" onclick="ativarLembrete()">🔔 Ativar lembretes</button>
+
+  <script>
+    const respostasSim = [
+      "SIM. Agora. Para tudo e vai beber. 💧",
+      "Meu filho, você já deveria ter bebido há 20 minutos. CORRE.",
+      "Sua planta tá mais hidratada que você. Bebe água.",
+      "O seu rim tá te mandando um abraço de desespero. Vai lá.",
+      "SIM! Você é 60% água. Tá faltando 40%.",
+      "Bebe água antes que eu te mando uma notificação com sirene.",
+      "Pergunta boba. CLARO QUE SIM. Vai beber!",
+    ];
+
+    const respostasNao = [
+      "Tá bem, fique aí ressecado como biscoito esquecido.",
+      "Ok, mas quando você virar uma uva passa não me culpa.",
+      "Não? Sério? Deixa o rim sofrer então. 🫘",
+      "Respeito. Mas o seu xixi vai ficar cor de suco de laranja.",
+      "Pode não beber. Mas em 10 min você vai arrepender.",
+    ];
+
+    let copos = parseInt(localStorage.getItem('copos') || '0');
+    let ultimoDia = localStorage.getItem('dia') || '';
+    const hoje = new Date().toDateString();
+    if (ultimoDia !== hoje) { copos = 0; localStorage.setItem('dia', hoje); }
+    atualizarCopos();
+
+    function deveBeberAgua() {
+      const chance = Math.random();
+      let lista, emoji;
+      if (chance < 0.80) { lista = respostasSim; }
+      else { lista = respostasNao; }
+      const msg = lista[Math.floor(Math.random() * lista.length)];
+      document.getElementById('resposta').textContent = msg;
+    }
+
+    function bebi() {
+      if (copos < 8) copos++;
+      localStorage.setItem('copos', copos);
+      atualizarCopos();
+      document.getElementById('resposta').textContent =
+        copos >= 8 ? "🏆 Meta batida! Você é um deus da hidratação." :
+        `Isso aí! Mais ${8 - copos} copinho(s) pra meta do dia!`;
+    }
+
+    function atualizarCopos() {
+      document.getElementById('numCopos').textContent = copos;
+      document.getElementById('copos').textContent = '💧'.repeat(copos);
+    }
+
+    function ativarLembrete() {
+      if (!("Notification" in window)) {
+        alert("Seu navegador não suporta notificações 😢");
+        return;
+      }
+      Notification.requestPermission().then(p => {
+        if (p === "granted") {
+          alert("✅ Lembretes ativados! Mas notificações automáticas só funcionam enquanto o app tá aberto. Deixa ele aberto no celular!");
+          setInterval(() => {
+            const msgs = [
+              "Ei! Já bebeu água hoje? 💧",
+              "Seu rim tá com sede. Vai lá.",
+              "HIDRATAÇÃO. AGORA. Por favor. 🙏",
+            ];
+            new Notification("💧 Beba Água!", {
+              body: msgs[Math.floor(Math.random() * msgs.length)],
+            });
+          }, 30 * 60 * 1000); // a cada 30 min
+          new Notification("💧 Beba Água!", { body: "Lembretes ativados! Agora vai beber." });
+        } else {
+          alert("Você bloqueou as notificações. Típico de pessoa desidratada.");
+        }
+      });
+    }
+  </script>
+</body>
+</html>
